@@ -314,7 +314,7 @@ const TEXT = {
     preheader: "Your secure payment invoice for {what} is ready.",
     order: "Order", amount: "Amount", pay: "Pay securely",
     note: "Please note that the invoice description may differ due to our payment provider’s requirements. This does not affect your order — your subscription remains exactly as agreed.",
-    activation: "Once your payment is completed, activation usually takes <strong>between 5 minutes and 2 hours</strong>.",
+    activation: "Once your payment is completed, activation usually takes <strong>between 1 minute and 5 hours</strong>.",
     screenshot: "Please send us a screenshot of your payment confirmation email after payment so we can verify your order and proceed with activation as quickly as possible.",
     thanks: "Thank you!", team: "The {brand} Team",
     why: "You are receiving this email because you placed an order on {domain}.",
@@ -330,7 +330,7 @@ const TEXT = {
     preheader: "Votre facture de paiement sécurisée pour {what} est prête.",
     order: "Commande", amount: "Montant", pay: "Payer en toute sécurité",
     note: "Veuillez noter que la description de la facture peut différer en raison des exigences de notre prestataire de paiement. Cela n’affecte pas votre commande — votre abonnement reste exactement tel que convenu.",
-    activation: "Une fois votre paiement effectué, l’activation prend généralement <strong>entre 5 minutes et 2 heures</strong>.",
+    activation: "Une fois votre paiement effectué, l’activation prend généralement <strong>entre 1 minute et 5 heures</strong>.",
     screenshot: "Veuillez nous envoyer une capture d’écran de votre e-mail de confirmation de paiement après le paiement, afin que nous puissions vérifier votre commande et procéder à l’activation le plus rapidement possible.",
     thanks: "Merci&nbsp;!", team: "L’équipe {brand}",
     why: "Vous recevez cet e-mail car vous avez passé une commande sur {domain}.",
@@ -346,7 +346,7 @@ const TEXT = {
     preheader: "Ihre sichere Zahlungsrechnung für {what} ist bereit.",
     order: "Bestellung", amount: "Betrag", pay: "Sicher bezahlen",
     note: "Bitte beachten Sie, dass die Rechnungsbeschreibung aufgrund der Anforderungen unseres Zahlungsanbieters abweichen kann. Dies hat keinen Einfluss auf Ihre Bestellung — Ihr Abonnement bleibt genau wie vereinbart.",
-    activation: "Sobald Ihre Zahlung abgeschlossen ist, dauert die Aktivierung in der Regel <strong>zwischen 5 Minuten und 2 Stunden</strong>.",
+    activation: "Sobald Ihre Zahlung abgeschlossen ist, dauert die Aktivierung in der Regel <strong>zwischen 1 Minute und 5 Stunden</strong>.",
     screenshot: "Bitte senden Sie uns nach der Zahlung einen Screenshot Ihrer Zahlungsbestätigungs-E-Mail, damit wir Ihre Bestellung überprüfen und die Aktivierung so schnell wie möglich durchführen können.",
     thanks: "Vielen Dank!", team: "Ihr {brand}-Team",
     why: "Sie erhalten diese E-Mail, weil Sie eine Bestellung auf {domain} aufgegeben haben.",
@@ -362,7 +362,7 @@ const TEXT = {
     preheader: "Din sikre betalingsfaktura for {what} er klar.",
     order: "Bestilling", amount: "Beløp", pay: "Betal trygt",
     note: "Vær oppmerksom på at fakturabeskrivelsen kan avvike på grunn av kravene fra betalingsleverandøren vår. Dette påvirker ikke bestillingen din — abonnementet ditt er nøyaktig som avtalt.",
-    activation: "Når betalingen er fullført, tar aktiveringen vanligvis <strong>mellom 5 minutter og 2 timer</strong>.",
+    activation: "Når betalingen er fullført, tar aktiveringen vanligvis <strong>mellom 1 minutt og 5 timer</strong>.",
     screenshot: "Send oss et skjermbilde av e-posten med betalingsbekreftelsen etter at du har betalt, slik at vi kan bekrefte bestillingen din og aktivere abonnementet så raskt som mulig.",
     thanks: "Tusen takk!", team: "Hilsen {brand}",
     why: "Du mottar denne e-posten fordi du har lagt inn en bestilling på {domain}.",
@@ -373,9 +373,6 @@ const TEXT = {
   },
 };
 
-const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
-const MONO = "SFMono-Regular,Menlo,Consolas,'Liberation Mono','Courier New',monospace";
-const C = { page: "#F2F3F5", card: "#FFFFFF", ink: "#14171F", body: "#4B5161", muted: "#8A8F9C", line: "#E6E8EC", box: "#F7F8FA" };
 const NO_NAME = ["anonymous", "anonym", "(not provided)", "not provided", "ikke oppgitt", "non renseigné", "nicht angegeben", "-", "—"];
 
 const T = () => TEXT[SITE.lang] || TEXT.en;
@@ -434,11 +431,59 @@ function greeting(name) {
   return !first || NO_NAME.includes(full.toLowerCase()) ? T().hiAnon : fmt(T().hi, { name: esc(first) });
 }
 
+// The invoice email (redesigned 30 Nov 2026, Mo).
+// One link only: the pay button. Trebuchet MS everywhere. Mo's sentences are kept word for word.
+const FONT2 = "'Trebuchet MS','Lucida Grande','Lucida Sans Unicode','Lucida Sans',Tahoma,sans-serif";
+// 30 Nov 2026 (Mo): the logins come by email, check inbox and spam.
+const LOGINS = {
+  en: "Please wait for our email with your <strong>login details</strong>. Be sure to check your inbox as well as your <strong>spam folder</strong>.",
+  fr: "Veuillez attendre notre e-mail contenant vos <strong>identifiants de connexion</strong>. Pensez à vérifier votre boîte de réception ainsi que votre <strong>dossier spam</strong>.",
+  de: "Bitte warten Sie auf unsere E-Mail mit Ihren <strong>Zugangsdaten</strong>. Prüfen Sie dabei Ihren Posteingang und auch Ihren <strong>Spam-Ordner</strong>.",
+  no: "Vent på e-posten vår med <strong>innloggingsdetaljene</strong> dine. Sjekk både innboksen og <strong>søppelpostmappen</strong>.",
+};
+// 30 Nov 2026 (Mo): clients contact us only through this email, never the payment provider.
+const CONTACT = {
+  en: { title: "Questions? Contact us only here", text: "For any question about your order or your payment, please contact us <strong>only by replying to this email</strong>. Please <strong>never contact the payment provider</strong>: our team handles everything for you." },
+  fr: { title: "Une question ? Contactez-nous uniquement ici", text: "Pour toute question concernant votre commande ou votre paiement, contactez-nous <strong>uniquement en répondant à cet e-mail</strong>. Veuillez <strong>ne jamais contacter le prestataire de paiement</strong> : notre équipe s’occupe de tout pour vous." },
+  de: { title: "Fragen? Kontaktieren Sie nur uns", text: "Bei Fragen zu Ihrer Bestellung oder Zahlung kontaktieren Sie uns bitte <strong>ausschließlich per Antwort auf diese E-Mail</strong>. Bitte <strong>kontaktieren Sie niemals den Zahlungsanbieter</strong>: Unser Team kümmert sich um alles für Sie." },
+  no: { title: "Spørsmål? Kontakt kun oss", text: "Har du spørsmål om bestillingen eller betalingen, kontakt oss <strong>kun ved å svare på denne e-posten</strong>. <strong>Kontakt aldri betalingsleverandøren</strong>: teamet vårt ordner alt for deg." },
+};
+const AFTER = { en: "After your payment", fr: "Après votre paiement", de: "Nach Ihrer Zahlung", no: "Etter betalingen" };
+// "maple4k.ca" written so mail apps don't turn it into a link.
+const noLink = (d) => esc(d).replace(/\./g, "&#8203;.");
+// The brand colour mixed with white (for soft tints).
+function tint(hex, k) {
+  const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (255 - v) * k));
+  return "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+
+// 0 (black) to 1 (white).
+function lum(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
+}
+
 function invoiceEmail({ name, parsed, link }) {
-  const S = SITE, t = T(), what = describe(parsed);
-  const vars = { brand: esc(S.name), domain: S.domain };
-  const p = (html, extra = "") => `<p style="margin:0 0 16px;font-size:16px;line-height:25px;color:${C.body};${extra}">${html}</p>`;
-  const wa = `${S.waUrl || `https://wa.me/${S.wa}`}?text=${encodeURIComponent(fmt(t.waText, { brand: S.name }))}`;
+  const S = SITE, t = T(), what = describe(parsed), lang = TEXT[S.lang] ? S.lang : "en";
+  const vars = { brand: esc(S.name), domain: noLink(S.domain) };
+  const ink = "#1F1B16", body = "#57514A", soft = "#8C857C", page = "#F3EEE7", line = "#ECE6DD";
+  const accent = S.btn, wash = tint(S.btn, 0.9);
+  // Light brand panel (mojo4k.fr) → dark text on it; light button colour (norgesiptv, streamdeutschland) → dark step numbers.
+  const onHead = lum(S.head) > 0.6 ? ink : "#FFFFFF", pillLine = lum(S.head) > 0.6 ? line : "rgba(255,255,255,.28)";
+  const num = lum(accent) > 0.55 ? ink : accent;
+  // Sites with a header picture (logo baked on the brand colour, so dark-mode mail apps can't recolour behind it) use it on top of the panel.
+  const top = S.header
+    ? `<tr><td align="center" style="padding:0;font-size:0;line-height:0;"><img src="${S.header.src}" width="540" alt="${esc(S.name)}" style="display:block;width:100%;max-width:540px;height:auto;border-radius:14px 14px 0 0;color:${onHead};font:700 22px ${FONT2};"></td></tr>
+      <tr><td align="center" class="h" style="padding:2px 28px 32px;">`
+    : `<tr><td align="center" class="h" style="padding:34px 28px 32px;">
+        <img src="${S.logo.src}" width="${S.logo.w}" height="${S.logo.h}" alt="${esc(S.name)}" style="display:block;margin:0 auto 26px;max-width:100%;height:auto;color:${onHead};font:700 22px ${FONT2};">`;
+  const p = (html, extra = "") => `<p style="margin:0 0 16px;font-family:${FONT2};font-size:16px;line-height:26px;color:${body};${extra}">${html}</p>`;
+  const step = (n, html) => `<tr>
+      <td width="40" valign="top" style="padding:0 0 18px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" valign="middle" width="28" height="28" bgcolor="${wash}" style="width:28px;height:28px;background-color:${wash};border-radius:14px;font-family:${FONT2};font-size:14px;line-height:28px;font-weight:700;color:${num};">${n}</td></tr></table>
+      </td>
+      <td valign="top" style="padding:3px 0 18px;font-family:${FONT2};font-size:15px;line-height:24px;color:${body};">${html}</td>
+    </tr>`;
   return `<!DOCTYPE html>
 <html lang="${S.lang === "no" ? "nb" : S.lang}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="x-apple-disable-message-reformatting"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">
@@ -446,58 +491,55 @@ function invoiceEmail({ name, parsed, link }) {
 <style>
   body,table,td,a{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}table,td{mso-table-lspace:0pt;mso-table-rspace:0pt}
   img{border:0;outline:none;text-decoration:none}a{text-decoration:none}
-  @media only screen and (max-width:620px){.o{padding:12px 8px!important}.x{padding-left:22px!important;padding-right:22px!important}.b{padding-left:18px!important;padding-right:18px!important}.v{display:block!important;width:100%!important;text-align:left!important;padding-top:0!important;border-top:0!important}.l{display:block!important;width:100%!important;padding-bottom:2px!important}}
+  @media only screen and (max-width:620px){.o{padding:14px 10px!important}.h{padding:30px 20px 28px!important}.x{padding-left:24px!important;padding-right:24px!important}.amt{font-size:40px!important;line-height:46px!important}}
 </style></head>
-<body style="margin:0;padding:0;background-color:${C.page};" bgcolor="${C.page}">
+<body style="margin:0;padding:0;background-color:${page};" bgcolor="${page}">
 <div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">${fmt(t.preheader, { what: esc(what) })}${"&#847;&zwnj;&nbsp;".repeat(40)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.page}" style="background-color:${C.page};">
-<tr><td align="center" class="o" style="padding:24px 10px;">
-<!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.card}" style="max-width:600px;background-color:${C.card};border-radius:10px;border-collapse:separate;font-family:${FONT};">
-  ${S.header ? `<tr><td align="center" bgcolor="${S.head}" style="background-color:${S.head};border-radius:10px 10px 0 0;padding:0;font-size:0;line-height:0;">
-    <a href="${S.url}" target="_blank"><img src="${S.header.src}" width="600" height="${S.header.h}" alt="${esc(S.name)}" style="display:block;width:100%;max-width:600px;height:auto;border-radius:10px 10px 0 0;color:#FFFFFF;font:700 22px ${FONT};"></a>
-  </td></tr>` : `<tr><td align="center" bgcolor="${S.head}" style="background-color:${S.head};border-bottom:1px solid ${S.headLine || S.head};border-radius:10px 10px 0 0;padding:24px 20px;">
-    <a href="${S.url}" target="_blank"><img src="${S.logo.src}" width="${S.logo.w}" height="${S.logo.h}" alt="${esc(S.name)}" style="display:block;margin:0 auto;max-width:100%;height:auto;color:${S.head === "#FFFFFF" ? C.ink : "#FFFFFF"};font:700 22px ${FONT};"></a>
-  </td></tr>`}
-  <tr><td class="x" style="padding:32px 40px 8px;">
-    ${p(greeting(name), `color:${C.ink};font-weight:600;`)}
-    ${p(fmt(t.intro, { what: esc(what) }))}
-  </td></tr>
-  <tr><td class="x" style="padding:0 40px 28px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.box}" style="background-color:${C.box};border:1px solid ${C.line};border-top:3px solid ${S.btn};border-radius:8px;border-collapse:separate;">
-      <tr><td class="b" style="padding:22px 26px 24px;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-          <tr><td class="l" style="padding:0 0 10px;font-size:14px;line-height:22px;color:${C.muted};">${t.order}</td>
-              <td class="v" align="right" style="padding:0 0 10px;font-size:15px;line-height:22px;font-weight:700;color:${C.ink};">${esc(summary(parsed))}</td></tr>
-          <tr><td class="l" style="padding:10px 0 18px;border-top:1px solid ${C.line};font-size:14px;line-height:22px;color:${C.muted};">${t.amount}</td>
-              <td class="v" align="right" style="padding:10px 0 18px;border-top:1px solid ${C.line};font-size:20px;line-height:24px;font-weight:800;color:${C.ink};">${money(parsed.amount, parsed.cur)}</td></tr>
-        </table>
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-          <td align="center" bgcolor="${S.btn}" style="background-color:${S.btn};border-radius:6px;">
-            <a href="${esc(link)}" target="_blank" style="display:inline-block;padding:14px 28px;font-size:16px;line-height:20px;font-weight:700;color:${S.onBtn || "#FFFFFF"};border-radius:6px;">${t.pay} &rarr;</a>
-          </td></tr></table>
-        <div style="margin:16px 0 0;padding:10px 12px;background-color:${C.card};border:1px solid ${C.line};border-radius:6px;font-family:${MONO};font-size:14px;line-height:21px;word-break:break-all;"><a href="${esc(link)}" target="_blank" style="color:${S.accent};font-weight:700;">${esc(link)}</a></div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${page}" style="background-color:${page};">
+<tr><td align="center" class="o" style="padding:32px 12px;">
+<!--[if mso]><table role="presentation" width="560" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="max-width:560px;background-color:#FFFFFF;border-radius:20px;border-collapse:separate;font-family:${FONT2};">
+  <tr><td style="padding:10px 10px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${S.head}" style="background-color:${S.head};border-radius:14px;border-collapse:separate;${lum(S.head) > 0.6 ? `border:1px solid ${line};` : ""}">
+      ${top}
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr><td width="36" height="3" bgcolor="${accent}" style="width:36px;height:3px;background-color:${accent};border-radius:2px;font-size:0;line-height:0;">&nbsp;</td></tr></table>
+        <p style="margin:18px 0 6px;font-family:${FONT2};font-size:12px;line-height:18px;letter-spacing:2px;text-transform:uppercase;color:${onHead};opacity:.72;">${esc(t.subject)}</p>
+        <p class="amt" style="margin:0;font-family:${FONT2};font-size:46px;line-height:54px;font-weight:700;color:${onHead};">${money(parsed.amount, parsed.cur)}</p>
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:14px auto 0;"><tr><td style="padding:6px 16px;border:1px solid ${pillLine};border-radius:999px;font-family:${FONT2};font-size:14px;line-height:20px;color:${onHead};">${esc(summary(parsed))}</td></tr></table>
       </td></tr>
     </table>
   </td></tr>
-  <tr><td class="x" style="padding:0 40px 12px;">
-    ${p(t.note)}
-    ${p(t.activation.replace("<strong>", `<strong style="color:${C.ink};">`))}
-    ${p(t.screenshot, `padding:14px 16px;background-color:${C.box};border-left:3px solid ${S.btn};border-radius:4px;color:${C.ink};`)}
+  <tr><td class="x" style="padding:36px 44px 6px;">
+    ${p(greeting(name), `font-size:19px;line-height:28px;color:${ink};font-weight:700;`)}
+    ${p(fmt(t.intro, { what: esc(what) }), "margin:0 0 26px;")}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+      <td align="center" bgcolor="${accent}" style="background-color:${accent};border-radius:999px;">
+        <a href="${esc(link)}" target="_blank" style="display:block;padding:18px 24px;font-family:${FONT2};font-size:18px;line-height:22px;font-weight:700;color:${S.onBtn || "#FFFFFF"};border-radius:999px;">${t.pay} &nbsp;&rarr;</a>
+      </td></tr></table>
   </td></tr>
-  <tr><td class="x" style="padding:0 40px 36px;">
-    <div style="border-top:1px solid ${C.line};padding-top:22px;">
-      ${p(`${t.thanks}<br><strong style="color:${C.ink};">${fmt(t.team, vars)}</strong>`, "margin:0;")}
-    </div>
+  <tr><td class="x" style="padding:34px 44px 8px;">
+    <p style="margin:0 0 18px;font-family:${FONT2};font-size:12px;line-height:18px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:${soft};">${AFTER[lang]}</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      ${step(1, t.screenshot)}
+      ${step(2, t.activation.replace("<strong>", `<strong style="color:${ink};">`))}
+      ${step(3, LOGINS[lang].replace(/<strong>/g, `<strong style="color:${ink};">`))}
+    </table>
+  </td></tr>
+  <tr><td class="x" style="padding:0 44px 14px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${wash}" style="background-color:${wash};border-left:4px solid ${accent};border-radius:12px;border-collapse:separate;"><tr><td style="padding:18px 20px;">
+      <p style="margin:0 0 6px;font-family:${FONT2};font-size:16px;line-height:22px;font-weight:700;color:${ink};">${CONTACT[lang].title}</p>
+      <p style="margin:0;font-family:${FONT2};font-size:15px;line-height:24px;color:${body};">${CONTACT[lang].text.replace(/<strong>/g, `<strong style="color:${ink};">`)}</p>
+    </td></tr></table>
+  </td></tr>
+  <tr><td class="x" style="padding:0 44px 8px;">
+    <p style="margin:0;padding:16px 18px;background-color:${page};border-radius:12px;font-family:${FONT2};font-size:13px;line-height:21px;color:${soft};">${t.note}</p>
+  </td></tr>
+  <tr><td class="x" style="padding:28px 44px 38px;">
+    ${p(`${t.thanks}<br><strong style="color:${ink};">${fmt(t.team, vars)}</strong>`, "margin:0;")}
   </td></tr>
 </table>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;font-family:${FONT};">
-  <tr><td align="center" style="padding:20px 16px 4px;font-size:12px;line-height:20px;color:${C.muted};">
-    <a href="${S.url}" target="_blank" style="color:${C.muted};">${S.domain}</a>
-    &nbsp;&middot;&nbsp; <a href="${wa}" target="_blank" style="color:${C.muted};">WhatsApp${S.waLabel ? "&nbsp;" + esc(S.waLabel).replace(/ /g, "&nbsp;") : ""}</a>
-    &nbsp;&middot;&nbsp; <a href="mailto:${S.email}" style="color:${C.muted};">${S.email}</a><br>
-    ${fmt(t.why, vars)}
-  </td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+  <tr><td align="center" style="padding:22px 24px 4px;font-family:${FONT2};font-size:12px;line-height:19px;color:${soft};">${fmt(t.why, vars)}</td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr></table>
