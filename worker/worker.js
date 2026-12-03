@@ -266,8 +266,8 @@ const HEADER_PNG = null;
 //                   with the order and its payment link, to invoice the client by hand.
 //   "send_client":  the client gets the invoice email with the payment link; the site inbox gets a copy notice.
 // 18 Nov 2026: invoices to clients were back on (Mo), with the night queue below.
-// 3 Dec 2026: all sales manual again (Mo): no email to the buyer, the site inbox gets the sale details.
-const INVOICE_MODE = "notify_owner";
+// 3 Dec 2026 (morning): all sales manual (Mo). 3 Dec 2026 (evening): invoices to clients back on (Mo), shoppy.gg links.
+const INVOICE_MODE = "send_client";
 
 // Night queue: invoices are emailed to clients from 05:00 to 00:59 UTC (UTC+0 all year, no DST).
 // An order placed from 01:00 to 04:59 UTC is saved in the Worker's KV ("invoiceq:" keys) and emailed
@@ -284,26 +284,26 @@ function nightPaused(now = new Date()) {
 }
 
 const LINKS = {
-  9: "https://www.thewordshome.com/l/croissPourseniorset?wanted=true",
-  18: "https://www.thewordshome.com/l/LibroAttivitaViaggioper?wanted=true",
-  27: "https://www.thewordshome.com/l/EserciziVariati?wanted=true",
-  29: "https://www.thewordshome.com/l/EserciziVariati?wanted=true",
-  36: "https://www.thewordshome.com/l/EdizioneEserciziVariati?wanted=true",
-  39: "https://www.thewordshome.com/l/CruciverbaperNonni?wanted=true",
-  45: "https://www.thewordshome.com/l/MemoriaperAnzianiIntelligenti?wanted=true",
-  49: "https://www.thewordshome.com/l/MotsMlsMalvoyants?wanted=true",
-  50: "https://www.thewordshome.com/l/CapolavoriePagineImmortali?wanted=true",
-  69: "https://www.thewordshome.com/l/GiochidiMemoriaperAnzianiunviaggio?wanted=true",
-  75: "https://www.thewordshome.com/l/MusicaeVitadiPaese?wanted=true",
-  89: "https://www.thewordshome.com/l/CruciverbaPerAnzianieAdulti?wanted=true",
-  99: "https://www.thewordshome.com/l/VeneziaeCittdArteCofanetto?wanted=true",
-  105: "https://www.thewordshome.com/l/ParoleIntrecciateper?wanted=true",
-  120: "https://www.thewordshome.com/l/AttivitaCaratteriGrandiperAnziani?wanted=true",
-  135: "https://www.thewordshome.com/l/IntrecciateperAnzianie?wanted=true",
-  140: "https://www.thewordshome.com/l/MemorieFesteSporteSaggezza?wanted=true",
-  175: "https://www.thewordshome.com/l/OttoLibridaNordaSud?wanted=true",
-  180: "https://www.thewordshome.com/l/GrandeRaccoltadellaVita?wanted=true",
-  225: "https://www.thewordshome.com/l/NaturaeSaporiCofanetto?wanted=true",
+  9: "https://shoppy.gg/product/lL8NLC8",
+  18: "https://shoppy.gg/product/BnmIYya",
+  27: "https://shoppy.gg/product/H47DiQk",
+  29: "https://shoppy.gg/product/GKRiJs6",
+  36: "https://shoppy.gg/product/z2HuAFc",
+  39: "https://shoppy.gg/product/oVsumkG",
+  45: "https://shoppy.gg/product/wXnxFrE",
+  49: "https://shoppy.gg/product/FFjfZVW",
+  50: "https://shoppy.gg/product/Alg4GUw",
+  69: "https://shoppy.gg/product/UXeVSwz",
+  75: "https://shoppy.gg/product/51h4qJB",
+  89: "https://shoppy.gg/product/7Lodm65",
+  99: "https://shoppy.gg/product/MYrdSRm",
+  105: "https://shoppy.gg/product/CfK4Uaf",
+  120: "https://shoppy.gg/product/2WqpZOl",
+  135: "https://shoppy.gg/product/6TVkVSb",
+  140: "https://shoppy.gg/product/FLKfOEX",
+  175: "https://shoppy.gg/product/O30lMuK",
+  180: "https://shoppy.gg/product/3d9QYSq",
+  225: "https://shoppy.gg/product/Wz6iafe",
 };
 
 // The message text is Mo's, word for word; the other languages are straight translations of it.
