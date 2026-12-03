@@ -265,8 +265,9 @@ const HEADER_PNG = null;
 //   "notify_owner": the client gets nothing; the site inbox (SITE.admin) gets a sale notification
 //                   with the order and its payment link, to invoice the client by hand.
 //   "send_client":  the client gets the invoice email with the payment link; the site inbox gets a copy notice.
-// 18 Nov 2026: invoices to clients are back on (Mo), with the night queue below.
-const INVOICE_MODE = "send_client";
+// 18 Nov 2026: invoices to clients were back on (Mo), with the night queue below.
+// 3 Dec 2026: all sales manual again (Mo): no email to the buyer, the site inbox gets the sale details.
+const INVOICE_MODE = "notify_owner";
 
 // Night queue: invoices are emailed to clients from 05:00 to 00:59 UTC (UTC+0 all year, no DST).
 // An order placed from 01:00 to 04:59 UTC is saved in the Worker's KV ("invoiceq:" keys) and emailed
