@@ -265,23 +265,9 @@ const HEADER_PNG = null;
 //   "notify_owner": the client gets nothing; the site inbox (SITE.admin) gets a sale notification
 //                   with the order and its payment link, to invoice the client by hand.
 //   "send_client":  the client gets the invoice email with the payment link; the site inbox gets a copy notice.
-// 18 Nov 2026: invoices to clients were back on (Mo), with the night queue below.
+// 18 Nov 2026: invoices to clients were back on (Mo).
 // 3 Dec 2026 (morning): all sales manual (Mo). 3 Dec 2026 (evening): invoices to clients back on (Mo), shoppy.gg links.
 const INVOICE_MODE = "send_client";
-
-// Night queue: invoices are emailed to clients from 05:00 to 00:59 UTC (UTC+0 all year, no DST).
-// An order placed from 01:00 to 04:59 UTC is saved in the Worker's KV ("invoiceq:" keys) and emailed
-// after 05:00 by flushQueue(): GET/POST <base>/invoice-flush. mojo4k.de's Worker cron (every hour, on the hour)
-// calls it on every site; a GitHub workflow is a backup (GitHub starts scheduled runs hours late), and every
-// daytime order also sends what is waiting.
-// The site inbox hears about the night order at once ("sale queued / ...") and again when it is sent.
-// To change the hours, edit these two numbers.
-const NIGHT_PAUSE_FROM_UTC = 1; // first queued hour (01:00)
-const NIGHT_PAUSE_TO_UTC = 5;   // first hour invoices go out again (05:00)
-function nightPaused(now = new Date()) {
-  const h = now.getUTCHours();
-  return h >= NIGHT_PAUSE_FROM_UTC && h < NIGHT_PAUSE_TO_UTC;
-}
 
 const LINKS = {
   9: "https://nowpayments.io/payment/?iid=4774427754",
@@ -618,7 +604,7 @@ async function sendInvoice(env, { name, email, planText, parsed, link, queuedAt 
   const who = `${name || "-"} / ${email}`, price = parsed.amount == null ? "?" : money(parsed.amount, parsed.cur, false);
   const facts = `Name: ${esc(name || "-")}<br>Email: ${esc(email)}<br>Plan: ${esc(planText)}`;
   await send(env, from, email, T().subject, invoiceEmail({ name, parsed, link }), S.email);
-  const late = queuedAt ? `<br>Ordered at ${esc(queuedAt)} (night), sent from the morning queue.` : "";
+  const late = queuedAt ? `<br>Ordered at ${esc(queuedAt)} (night), sent from the queue.` : "";
   await send(env, from, admin, `invoice / ${S.domain} / $${parsed.usd} / ${who}${queuedAt ? " / from night queue" : ""}`,
     `<p>Invoice emailed to the client.</p><p>${facts}<br>Price shown to the client: ${esc(price)}<br>Link ($${parsed.usd}): <a href="${link}">${link}</a>${late}</p>`, email).catch((e) => console.error("[invoice] admin copy", e.message));
 }
@@ -626,21 +612,10 @@ async function sendInvoice(env, { name, email, planText, parsed, link, queuedAt 
 const QKEY = () => `invoiceq:${SITE.domain}:`;
 const kvOf = (env) => env.TRIALS || env.TRIAL_KV || null;
 
-// Saves a night order (kept 14 days at most). Returns false when there is no KV to save it in.
-async function enqueue(env, order) {
-  const kv = kvOf(env);
-  if (!kv) return false;
-  const at = new Date();
-  const key = `${QKEY()}${at.toISOString()}:${Math.random().toString(36).slice(2, 10)}`;
-  await kv.put(key, JSON.stringify({ ...order, at: at.toISOString(), tries: 0 }), { expirationTtl: 14 * 86400 });
-  return true;
-}
-
-// Emails every queued night invoice, oldest first. Does nothing from 01:00 to 04:59 UTC.
+// Emails invoices left in the old overnight queue, oldest first.
 // A failed send stays queued for the next run; after 5 failures the site inbox gets it to send by hand.
 async function flushQueue(env) {
   if (INVOICE_MODE !== "send_client" || SITE.manual) return { ok: true, sent: 0, waiting: 0, note: "manual" };
-  if (nightPaused()) return { ok: true, sent: 0, waiting: null, note: "night: queue is sent from 05:00 UTC" };
   const kv = kvOf(env);
   if (!kv) return { ok: true, sent: 0, waiting: 0, note: "no kv" };
   let sent = 0, failed = 0, keys = [], cursor;
@@ -651,7 +626,7 @@ async function flushQueue(env) {
   } while (cursor);
   // Nothing waiting: no KV writes at all (this runs every hour from the scheduled sender).
   if (!keys.length) return { ok: true, sent: 0, failed: 0, waiting: 0 };
-  // One run at a time (the scheduled run and a daytime order can arrive together).
+  // One run at a time (the scheduled run and a new order can arrive together).
   const lock = `invoiceq-lock:${SITE.domain}`;
   if (await kv.get(lock)) return { ok: true, sent: 0, waiting: keys.length, note: "another run is sending" };
   await kv.put(lock, "1", { expirationTtl: 60 });
@@ -676,7 +651,7 @@ async function flushQueue(env) {
         if (tries >= 5 || !link) {
           const S = SITE, from = `${S.name} <${S.from || S.email}>`;
           await send(env, from, S.admin || S.email, `invoice NOT sent / ${S.domain} / ${o.planText} / ${o.name || "-"} / ${o.email}`,
-            `<p>A night order could not be emailed from the morning queue (${esc(err.message)}). Please send the invoice yourself.</p><p>Name: ${esc(o.name || "-")}<br>Email: ${esc(o.email)}<br>Plan: ${esc(o.planText)}<br>Ordered at: ${esc(o.at)}</p>`, o.email).catch(() => {});
+            `<p>A night order could not be emailed from the queue (${esc(err.message)}). Please send the invoice yourself.</p><p>Name: ${esc(o.name || "-")}<br>Email: ${esc(o.email)}<br>Plan: ${esc(o.planText)}<br>Ordered at: ${esc(o.at)}</p>`, o.email).catch(() => {});
           await kv.delete(key);
         } else {
           await kv.put(key, JSON.stringify({ ...o, tries }), { expirationTtl: 14 * 86400 });
@@ -703,7 +678,7 @@ async function handle(request, env) {
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return new Response(bytes, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=31536000, immutable", "Access-Control-Allow-Origin": "*" } });
   }
-  // Sends the invoices queued at night (only from 05:00 UTC). Safe to call any time: it only sends what is due.
+  // Sends any invoices left in the old overnight queue.
   if (url.pathname.endsWith("/invoice-flush") && (request.method === "GET" || request.method === "POST")) {
     const r = await flushQueue(env);
     return new Response(JSON.stringify(r), { status: r.ok ? 200 : 500, headers: { "Content-Type": "application/json" } });
@@ -750,21 +725,8 @@ async function handle(request, env) {
         `<p>No payment link matches this order, so no invoice was emailed to the client. Please send it by hand.</p><p>${facts}<br>Price read: ${esc(price)}</p>`, email);
       return json({ success: true, invoice: false }, 200, origin);
     }
-    // Night (01:00 to 04:59 UTC): save the order; flushQueue() emails the invoice after 05:00 UTC.
-    if (nightPaused()) {
-      const queued = await enqueue(env, { name, email, planText });
-      if (queued) {
-        await send(env, from, admin, `sale queued / ${S.domain} / ${price} / ${who}`,
-          `<p>New sale on ${S.domain} at night. The invoice is saved and will be emailed to the client automatically after 05:00 UTC. Nothing to do.</p><p>${facts}<br>Price: ${esc(price)}<br>Link ($${parsed.usd}): <a href="${link}">${link}</a></p>`, email);
-        return json({ success: true, invoice: false, queued: true }, 200, origin);
-      }
-      // No storage to queue in: never lose the sale, hand it to the site inbox instead.
-      await send(env, from, admin, `sale / ${S.domain} / ${price} / ${who} / night, not queued`,
-        `<p>New sale on ${S.domain} at night. It could not be saved for the 05:00 UTC send, so nothing was emailed to the client. Please send the invoice yourself.</p><p>${facts}<br>Price: ${esc(price)}<br>Payment link for $${parsed.usd}: <a href="${link}">${link}</a></p>`, email);
-      return json({ success: true, invoice: false }, 200, origin);
-    }
     await sendInvoice(env, { name, email, planText, parsed, link });
-    // Daytime order: also send anything still waiting from the night.
+    // Also send any invoices left in the old overnight queue.
     await flushQueue(env).catch((e) => console.error("[invoice] flush", e.message));
     return json({ success: true, invoice: true }, 200, origin);
   } catch (err) {
