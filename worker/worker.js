@@ -293,9 +293,9 @@ const LINKS = {
 };
 
 const CARD_LINKS = {
-  9: "https://easyeyepuzzles.com/books/cruciverba-facile-per-anziani",
-  18: "https://easyeyepuzzles.com/books/cruciverba-per-ipovedenti",
-  27: "https://easyeyepuzzles.com/books/cruciverba-per-nonni",
+  9: "https://selar.com/7m5025m1x0",
+  18: "https://selar.com/014m100022",
+  27: "https://selar.com/2x6v18d5d5",
   29: "https://easyeyepuzzles.com/books/cruciverba-per-le-nonne",
   36: "https://easyeyepuzzles.com/books/parole-intrecciate-per-le-nonne",
   39: "https://easyeyepuzzles.com/books/parole-intrecciate-per-ipovedenti",
