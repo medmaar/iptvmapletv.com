@@ -292,6 +292,63 @@ const LINKS = {
   225: "https://nowpayments.io/payment/?iid=4742223835",
 };
 
+const CARD_LINKS = {
+  9: "https://easyeyepuzzles.com/books/cruciverba-facile-per-anziani",
+  18: "https://easyeyepuzzles.com/books/cruciverba-per-ipovedenti",
+  27: "https://easyeyepuzzles.com/books/cruciverba-per-nonni",
+  29: "https://easyeyepuzzles.com/books/cruciverba-per-le-nonne",
+  36: "https://easyeyepuzzles.com/books/parole-intrecciate-per-le-nonne",
+  39: "https://easyeyepuzzles.com/books/parole-intrecciate-per-ipovedenti",
+  45: "https://easyeyepuzzles.com/books/libro-di-attivita-per-nonni",
+  49: "https://easyeyepuzzles.com/books/con-amore-nonna-libro-di-attivita",
+  50: "https://easyeyepuzzles.com/books/buon-compleanno-nonna-libro-di-attivita",
+  69: "https://easyeyepuzzles.com/books/cofanetto-cruciverba-completo",
+  75: "https://easyeyepuzzles.com/books/cofanetto-parole-intrecciate-completo",
+  89: "https://easyeyepuzzles.com/books/cofanetto-libri-di-attivita",
+  99: "https://easyeyepuzzles.com/books/collezione-nonne",
+  105: "https://easyeyepuzzles.com/books/collezione-ipovedenti",
+  120: "https://easyeyepuzzles.com/books/grande-raccolta-nonni",
+  135: "https://easyeyepuzzles.com/books/collezione-premium",
+  140: "https://easyeyepuzzles.com/books/collezione-nonni-e-anziani",
+  175: "https://easyeyepuzzles.com/books/grande-collezione",
+  180: "https://easyeyepuzzles.com/books/collezione-quasi-completa",
+  225: "https://easyeyepuzzles.com/books/collezione-definitiva-tutti-i-libri",
+};
+const PAYMENT_OPTIONS = {
+  "en": {
+    "paypal": "Pay with PayPal",
+    "card": "Pay with credit card",
+    "crypto": "Pay securely with crypto",
+    "intro": "You can pay with PayPal, by credit card, or with crypto.",
+    "legacyIntro": "Choose a payment option below.",
+    "titleNote": "The invoice title may appear differently at checkout to match the payment platform’s naming requirements."
+  },
+  "fr": {
+    "paypal": "Payer avec PayPal",
+    "card": "Payer par carte bancaire",
+    "crypto": "Payer en toute sécurité en cryptomonnaie",
+    "intro": "Vous pouvez payer avec PayPal, par carte bancaire ou en cryptomonnaie.",
+    "legacyIntro": "Choisissez un mode de paiement ci-dessous.",
+    "titleNote": "L’intitulé de la facture peut être différent au moment du paiement pour respecter les règles de nommage de la plateforme."
+  },
+  "de": {
+    "paypal": "Mit PayPal bezahlen",
+    "card": "Mit Kreditkarte bezahlen",
+    "crypto": "Sicher mit Kryptowährung bezahlen",
+    "intro": "Sie können mit PayPal, per Kreditkarte oder mit Kryptowährung bezahlen.",
+    "legacyIntro": "Wählen Sie unten eine Zahlungsoption.",
+    "titleNote": "Der Rechnungstitel kann bei der Zahlung aufgrund der Namensvorgaben der Zahlungsplattform abweichen."
+  },
+  "no": {
+    "paypal": "Betal med PayPal",
+    "card": "Betal med kredittkort",
+    "crypto": "Betal trygt med kryptovaluta",
+    "intro": "Du kan betale med PayPal, med kredittkort eller med kryptovaluta.",
+    "legacyIntro": "Velg en betalingsmåte nedenfor.",
+    "titleNote": "Fakturatittelen kan vises annerledes ved betaling på grunn av betalingsplattformens krav til navn."
+  }
+};
+
 // The message text is Mo's, word for word; the other languages are straight translations of it.
 const TEXT = {
   en: {
@@ -419,7 +476,7 @@ function greeting(name) {
 }
 
 // The invoice email (redesigned 30 Nov 2026, Mo).
-// One link only: the pay button. Trebuchet MS everywhere. Mo's sentences are kept word for word.
+// Payment buttons use the site's invoice colours.
 const FONT2 = "'Trebuchet MS','Lucida Grande','Lucida Sans Unicode','Lucida Sans',Tahoma,sans-serif";
 // 30 Nov 2026 (Mo): the logins come by email, check inbox and spam.
 const LOGINS = {
@@ -455,6 +512,22 @@ function invoiceEmail({ name, parsed, link }) {
   const vars = { brand: esc(S.name), domain: noLink(S.domain) };
   const ink = "#1F1B16", body = "#57514A", soft = "#8C857C", page = "#F3EEE7", line = "#ECE6DD";
   const accent = S.btn, wash = tint(S.btn, 0.9);
+  const payment = PAYMENT_OPTIONS[lang];
+  const paypalUrl = new URL("/paypal", S.url);
+  paypalUrl.search = new URLSearchParams({
+    amountUsd: String(parsed.usd),
+    months: String(parsed.months),
+    devices: String(parsed.devices),
+  }).toString();
+  const isCrypto = link.startsWith("https://nowpayments.io/");
+  const paymentButtons = [
+    [paypalUrl.href, payment.paypal],
+    [CARD_LINKS[parsed.usd], payment.card],
+    [link, isCrypto ? payment.crypto : t.pay],
+  ].filter(([url]) => url).map(([url, label]) => `<tr>
+      <td align="center" bgcolor="${accent}" style="background-color:${accent};border-radius:999px;">
+        <a href="${esc(url)}" target="_blank" style="display:block;padding:18px 24px;font-family:${FONT2};font-size:18px;line-height:22px;font-weight:700;color:${S.onBtn || "#FFFFFF"};border-radius:999px;">${esc(label)} &nbsp;&rarr;</a>
+      </td></tr>`).join('<tr><td height="10" style="height:10px;font-size:0;line-height:0;">&nbsp;</td></tr>');
   // Light brand panel (mojo4k.fr) → dark text on it; light button colour (norgesiptv, streamdeutschland) → dark step numbers.
   const onHead = lum(S.head) > 0.6 ? ink : "#FFFFFF", pillLine = lum(S.head) > 0.6 ? line : "rgba(255,255,255,.28)";
   const num = lum(accent) > 0.55 ? ink : accent;
@@ -499,10 +572,8 @@ function invoiceEmail({ name, parsed, link }) {
   <tr><td class="x" style="padding:36px 44px 6px;">
     ${p(greeting(name), `font-size:19px;line-height:28px;color:${ink};font-weight:700;`)}
     ${p(fmt(t.intro, { what: esc(what) }), "margin:0 0 26px;")}
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-      <td align="center" bgcolor="${accent}" style="background-color:${accent};border-radius:999px;">
-        <a href="${esc(link)}" target="_blank" style="display:block;padding:18px 24px;font-family:${FONT2};font-size:18px;line-height:22px;font-weight:700;color:${S.onBtn || "#FFFFFF"};border-radius:999px;">${t.pay} &nbsp;&rarr;</a>
-      </td></tr></table>
+    ${p(esc((isCrypto ? payment.intro : payment.legacyIntro) + " " + payment.titleNote), "margin:0 0 18px;")}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${paymentButtons}</table>
   </td></tr>
   <tr><td class="x" style="padding:34px 44px 8px;">
     <p style="margin:0 0 18px;font-family:${FONT2};font-size:12px;line-height:18px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:${soft};">${AFTER[lang]}</p>
